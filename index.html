@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Simple Supabase Login</title>
+    <script src="https://unpkg.com/@supabase/supabase-js"></script>
+    <script>
+      // connect to supabase
+      const SUPABASE_URL = "https://migbgqflsepsvncodosm.supabase.co";
+      const SUPABASE_ANON_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pZ2JncWZsc2Vwc3ZuY29kb3NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcxMjA5NjUsImV4cCI6MjA3MjY5Njk2NX0.JSwkz0e3ntopybP1GuPnsI-koNTPGjov1jrDKkpU4Qo";
+
+      const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      async function signup() {
+        const id = document.getElementById("signup-id").value;
+        const password = document.getElementById("signup-password").value;
+
+        const { error } = await supabase.from("users").insert([
+          { id: id, password: password }
+        ]);
+
+        if (error) {
+          alert("Signup failed: " + error.message);
+        } else {
+          alert("Signup successful!");
+        }
+      }
+
+      async function login() {
+        const id = document.getElementById("login-id").value;
+        const password = document.getElementById("login-password").value;
+
+        const { data, error } = await supabase
+          .from("users")
+          .select("*")
+          .eq("id", id)
+          .eq("password", password)
+          .single();
+
+        if (error || !data) {
+          alert("Login failed!");
+        } else {
+          alert("Login successful! Welcome " + data.id);
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <h1>Signup</h1>
+    <input id="signup-id" placeholder="User ID" />
+    <input id="signup-password" placeholder="Password" type="password" />
+    <button onclick="signup()">Signup</button>
+
+    <h1>Login</h1>
+    <input id="login-id" placeholder="User ID" />
+    <input id="login-password" placeholder="Password" type="password" />
+    <button onclick="login()">Login</button>
+  </body>
+</html>
